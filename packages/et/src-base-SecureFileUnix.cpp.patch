@@ -18,3 +18,21 @@
      if (component == "." || component.empty()) continue;
      const string name = component.string();
      const struct stat parent = inspect(current.get(), traversed);
+@@ -224,15 +225,12 @@ bool createFile(const fs::path& path, const string& contents) {
+     verifyFile(fd.get(), path);
+     writeContents(fd.get(), path, contents);
+     fd.closeChecked();
+-    if (::linkat(parent.get(), temporary.c_str(), parent.get(),
+-                 path.filename().c_str(), 0) != 0) {
++    if (::renameat(parent.get(), temporary.c_str(), parent.get(),
++                 path.filename().c_str()) != 0) {
+       if (errno != EEXIST) fail(path, strerror(errno));
+       ::unlinkat(parent.get(), temporary.c_str(), 0);
+       return false;
+     }
+-    if (::unlinkat(parent.get(), temporary.c_str(), 0) != 0) {
+-      fail(path, strerror(errno));
+-    }
+   } catch (...) {
+     ::unlinkat(parent.get(), temporary.c_str(), 0);
+     throw;
